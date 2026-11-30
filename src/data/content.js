@@ -168,6 +168,54 @@ export const skills = [
   },
 ]
 
+export const engagements = [
+  {
+    id: 'embedded',
+    index: '01',
+    title: 'Embedded',
+    duration: '2 — 12 weeks',
+    body:
+      'I join your standups, your board and your release train, and ship with the team rather than beside it.',
+    gives: ['Weekly releases', 'Shared board and reviews', 'Handover as we go'],
+  },
+  {
+    id: 'fixed-scope',
+    index: '02',
+    title: 'Fixed scope',
+    duration: '6 — 14 weeks',
+    body:
+      'A defined build, with the scope, the date and the number agreed before the first commit.',
+    gives: ['Written scope and milestones', 'Design and build', 'Launch support'],
+  },
+  {
+    id: 'rescue',
+    index: '03',
+    title: 'Rescue',
+    duration: '2 — 4 weeks',
+    body:
+      'A front end that has become the bottleneck: slow pages, fragile states, a design nobody can ship against.',
+    gives: ['Audit with evidence', 'Fix list, worst first', 'Performance budget'],
+  },
+  {
+    id: 'retainer',
+    index: '04',
+    title: 'Retainer',
+    duration: 'Monthly',
+    body:
+      'A standing front-end partner after launch: new sections, seasonal work, the small things that pile up.',
+    gives: ['Reserved days each month', 'A shared channel', 'Quarterly review'],
+  },
+  {
+    id: 'advisory',
+    index: '05',
+    title: 'Advisory',
+    duration: '4 sessions',
+    body:
+      'A second opinion on architecture, hiring or a design system, before you commit a quarter to it.',
+    gives: ['Code and system review', 'Hiring scorecards', 'Written recommendation'],
+  },
+]
+
 export const timeline = [
   {
     years: '2023 — Now',

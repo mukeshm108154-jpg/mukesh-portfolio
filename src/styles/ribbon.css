@@ -16,7 +16,7 @@
     overflow: hidden;
   }
 
-  /* Receding grid floor, borrowed from the ribbon reference. */
+  /* Receding grid floor, behind the WebGL stage. */
   .ribbon-stage::after {
     content: '';
     position: absolute;
@@ -58,6 +58,10 @@
     color: var(--paper-72);
   }
 
+  .ribbon-count-digit {
+    display: inline-block;
+  }
+
   .ribbon-count i {
     font-style: normal;
     color: var(--paper-38);
@@ -68,38 +72,53 @@
     z-index: 2;
     flex: 1;
     min-height: 0;
-    display: grid;
-    place-items: center;
-    perspective: 2200px;
-    perspective-origin: 50% 50%;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 11%, #000 89%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 11%, #000 89%, transparent 100%);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
   }
 
-  .ribbon-ring {
-    /* Radius must clear the chord between 72° plates, or neighbours cut across
-       the front card: 2·r·sin(36°) > card width. */
-    --radius: clamp(430px, 62vw, 640px);
-    position: relative;
-    width: min(560px, 64vw);
-    aspect-ratio: 4 / 3;
-    transform-style: preserve-3d;
-    will-change: transform;
+  .ribbon-canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ribbon-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Flat grid — reduced motion and browsers without WebGL. */
+  .ribbon-flat {
+    display: none;
+    width: min(920px, 94vw);
+    margin: auto;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .ribbon.is-flat .ribbon-flat {
+    display: grid;
+  }
+
+  .ribbon.is-flat .ribbon-canvas {
+    display: none;
+  }
+
+  .ribbon.is-flat .ribbon-count {
+    display: none;
   }
 
   .ribbon-card {
-    position: absolute;
-    inset: 0;
+    position: relative;
     display: flex;
     flex-direction: column;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
     background: var(--paper);
     color: var(--ink);
     border: 1px solid rgba(243, 240, 233, 0.3);
     box-shadow: 0 40px 120px rgba(0, 0, 0, 0.5);
-    transform: rotateY(calc(var(--i) * 72deg)) translateZ(var(--radius));
-    transform-style: preserve-3d;
-    backface-visibility: hidden;
   }
 
   .ribbon-card-inner {
@@ -128,24 +147,40 @@
     max-width: 12ch;
   }
 
-  .ribbon-card-lead {
-    margin-top: 10px;
-    font-family: var(--font-mono);
-    font-size: 8.5px;
-    line-height: 1.6;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
+  .ribbon-card-body {
+    margin-top: 12px;
+    font-size: clamp(12.5px, 1.05vw, 15px);
+    line-height: 1.55;
+    color: var(--ink-2);
     max-width: 34ch;
   }
 
-  .ribbon-card .tag-list {
+  .ribbon-card-gives {
+    display: grid;
+    gap: 6px;
     margin-top: auto;
-    padding-top: clamp(14px, 2vw, 24px);
+    padding-top: clamp(16px, 2vw, 26px);
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  .ribbon-card .tag-list li {
-    background: rgba(22, 19, 15, 0.03);
+  .ribbon-card-gives li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .ribbon-card-gives li::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+    transform: translateY(-1px);
   }
 
   .ribbon-meta {
@@ -178,32 +213,31 @@
     color: var(--paper-38);
   }
 
-  /* Reduced motion / no pin: a calm flat grid instead of the ring. */
-  .ribbon-ring.is-flat {
-    width: min(920px, 94vw);
-    aspect-ratio: auto;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-  }
-
-  .ribbon-ring.is-flat .ribbon-card {
-    position: relative;
-    inset: auto;
-    aspect-ratio: 4 / 3;
-    transform: none;
+  /* The scene is canvas, so keep the copy readable to screen readers. */
+  .ribbon-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
   @media (max-width: 900px) {
-    .ribbon-ring.is-flat {
+    .ribbon-flat {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
   @media (max-width: 700px) {
-    .ribbon-ring {
-      --radius: clamp(230px, 66vw, 340px);
-      width: 62vw;
+    .ribbon-flat {
+      grid-template-columns: 1fr;
+    }
+
+    .ribbon-card {
       aspect-ratio: 3 / 4;
     }
 
@@ -215,14 +249,16 @@
       font-size: clamp(22px, 7vw, 30px);
     }
 
-    .ribbon-card-lead {
-      font-size: 7.5px;
-      letter-spacing: 0.08em;
+    .ribbon-card-body {
+      font-size: 12px;
+      line-height: 1.5;
     }
 
-    .ribbon-card .tag-list li {
+    .ribbon-card-gives {
+      gap: 5px;
+      padding-top: 12px;
       font-size: 7.5px;
-      padding: 4px 8px 5px;
+      letter-spacing: 0.06em;
     }
 
     .ribbon-note {
@@ -232,10 +268,6 @@
 
     .ribbon-stage::after {
       height: 32%;
-    }
-
-    .ribbon-ring.is-flat {
-      grid-template-columns: 1fr;
     }
   }
 }
